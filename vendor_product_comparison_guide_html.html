@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Vendor Product Comparison Guide</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #111;
+      color: #fff;
+      margin: 0;
+      padding: 20px;
+    }
+
+    h1 {
+      text-align: center;
+      margin-bottom: 30px;
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: auto;
+    }
+
+    .card {
+      background: #1b1b1b;
+      border-radius: 12px;
+      padding: 20px;
+      margin-bottom: 20px;
+      border: 1px solid #333;
+    }
+
+    input, button {
+      padding: 10px;
+      margin: 5px;
+      border-radius: 8px;
+      border: none;
+    }
+
+    input {
+      width: 220px;
+    }
+
+    button {
+      cursor: pointer;
+      background: gold;
+      color: #000;
+      font-weight: bold;
+    }
+
+    details {
+      margin-top: 10px;
+      background: #222;
+      border-radius: 8px;
+      padding: 10px;
+    }
+
+    summary {
+      cursor: pointer;
+      font-size: 18px;
+      font-weight: bold;
+    }
+
+    .product {
+      background: #2a2a2a;
+      padding: 12px;
+      margin-top: 10px;
+      border-radius: 8px;
+    }
+
+    .price {
+      color: gold;
+      font-size: 18px;
+      margin-top: 8px;
+    }
+
+    .vendor-title {
+      color: gold;
+      margin-bottom: 10px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Vendor Product Comparison Guide</h1>
+
+    <div class="card">
+      <h2>Add Vendor Product</h2>
+
+      <input type="text" id="vendorName" placeholder="Vendor Name" />
+      <input type="text" id="productName" placeholder="Product Name" />
+      <input type="text" id="productMg" placeholder="Milligrams" />
+      <input type="text" id="productCost" placeholder="Cost" />
+
+      <button onclick="addProduct()">Add Product</button>
+    </div>
+
+    <div id="vendorContainer"></div>
+  </div>
+
+  <script>
+    let defaultVendors = [{"name":"Lulu","products":[{"product":"Rt","mg":"10","cost":"99"},{"product":"Rt","mg":"20","cost":"133"},{"product":"Tirz","mg":"10","cost":"56"},{"product":"Tirz","mg":"20","cost":"88"},{"product":"Mt C","mg":"10","cost":"71"},{"product":"Mt C","mg":"20","cost":"136"},{"product":"Sema","mg":"10","cost":"50"},{"product":"Sema","mg":"20","cost":"84"},{"product":"AOD","mg":"10","cost":"59"},{"product":"GHK-CU","mg":"50","cost":"58"},{"product":"CJC+IPA","mg":"10","cost":"119"},{"product":"CJC+IPA","mg":"20","cost":"219"},{"product":"BPC157","mg":"10","cost":"65"},{"product":"Lemon","mg":"","cost":"78"},{"product":"LIPO C","mg":"","cost":"49"}]},{"name":"Tenyli","products":[{"product":"Rt","mg":"10","cost":"95"},{"product":"Rt","mg":"20","cost":"130"}]},{"name":"Nana","products":[{"product":"Rt","mg":"10","cost":"97"},{"product":"Tirz","mg":"10","cost":"59"}]},{"name":"Mia","products":[{"product":"Rt","mg":"10","cost":"101"},{"product":"Sema","mg":"10","cost":"52"}]},{"name":"Lila","products":[{"product":"Rt","mg":"10","cost":"93"}]},{"name":"Diana","products":[{"product":"Rt","mg":"10","cost":"98"}]},{"name":"Lucy","products":[{"product":"Rt","mg":"10","cost":"96"}]},{"name":"Lena","products":[{"product":"Rt","mg":"10","cost":"100"}]},{"name":"Fan","products":[{"product":"Rt","mg":"10","cost":"94"}]}];
+
+let vendors = JSON.parse(localStorage.getItem('vendors')) || defaultVendors;
+
+    function saveData() {
+      localStorage.setItem('vendors', JSON.stringify(vendors));
+    }
+
+    function addProduct() {
+      const vendorName = document.getElementById('vendorName').value.trim();
+      const productName = document.getElementById('productName').value.trim();
+      const productMg = document.getElementById('productMg').value.trim();
+      const productCost = document.getElementById('productCost').value.trim();
+
+      if (!vendorName || !productName || !productMg || !productCost) {
+        alert('Fill out all fields.');
+        return;
+      }
+
+      let vendor = vendors.find(v => v.name.toLowerCase() === vendorName.toLowerCase());
+
+      if (!vendor) {
+        vendor = {
+          name: vendorName,
+          products: []
+        };
+
+        vendors.push(vendor);
+      }
+
+      vendor.products.push({
+        product: productName,
+        mg: productMg,
+        cost: productCost
+      });
+
+      saveData();
+      renderVendors();
+
+      document.getElementById('vendorName').value = '';
+      document.getElementById('productName').value = '';
+      document.getElementById('productMg').value = '';
+      document.getElementById('productCost').value = '';
+    }
+
+    function renderVendors() {
+      const container = document.getElementById('vendorContainer');
+      container.innerHTML = '';
+
+      vendors.forEach((vendor, vendorIndex) => {
+        const card = document.createElement('div');
+        card.className = 'card';
+
+        let productsHTML = '';
+
+        vendor.products.forEach((item, productIndex) => {
+          productsHTML += `
+            <details>
+              <summary>${item.product} - ${item.mg}</summary>
+
+              <div class="product">
+                <div><strong>Vendor:</strong> ${vendor.name}</div>
+                <div><strong>Product:</strong> ${item.product}</div>
+                <div><strong>Milligrams:</strong> ${item.mg}</div>
+                <div class="price"><strong>Cost:</strong> ${item.cost}</div>
+
+                <button onclick="deleteProduct(${vendorIndex}, ${productIndex})">Delete Product</button>
+              </div>
+            </details>
+          `;
+        });
+
+        card.innerHTML = `
+          <h2 class="vendor-title">${vendor.name}</h2>
+          ${productsHTML}
+          <button onclick="deleteVendor(${vendorIndex})">Delete Vendor</button>
+        `;
+
+        container.appendChild(card);
+      });
+    }
+
+    function deleteProduct(vendorIndex, productIndex) {
+      vendors[vendorIndex].products.splice(productIndex, 1);
+
+      if (vendors[vendorIndex].products.length === 0) {
+        vendors.splice(vendorIndex, 1);
+      }
+
+      saveData();
+      renderVendors();
+    }
+
+    function deleteVendor(vendorIndex) {
+      vendors.splice(vendorIndex, 1);
+      saveData();
+      renderVendors();
+    }
+
+    renderVendors();
+  </script>
+  <!--
+    GITHUB SETUP GUIDE
+
+    1. Create a new repository on GitHub.
+    2. Name it something like:
+       vendor-product-comparison-guide
+
+    3. Upload this file as:
+       index.html
+
+    4. Go to:
+       Settings → Pages
+
+    5. Under 'Branch':
+       Select 'main' and '/root'
+
+    6. Save.
+
+    7. Your live website will appear at:
+       https://YOURUSERNAME.github.io/vendor-product-comparison-guide/
+
+    FEATURES INCLUDED:
+    - Unlimited vendors
+    - Unlimited products
+    - Product dropdown pricing
+    - Persistent storage using localStorage
+    - Vendor tracking
+    - Product deletion
+    - Vendor deletion
+  -->
+</body>
+</html>
